@@ -12,6 +12,7 @@ import 'email_flow_screen.dart';
 import '../utils/auth_validators.dart';
 import 'forgot_password_screen.dart';
 import 'home_placeholder_screen.dart';
+import '../../../core/routes/app_routes.dart';
 
 /// Tab "User" — Login ដោយ Email + Password
 class LoginScreen extends StatefulWidget {
@@ -59,7 +60,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Text(
                   'Input your email account\nand password',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.heading.copyWith(fontSize: 24, height: 1.3),
+                  style: AppTextStyles.heading.copyWith(
+                    fontSize: 24,
+                    height: 1.3,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -71,7 +75,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (i == 1) {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                          builder: (_) => const EmailFlowScreen()),
+                        builder: (_) => const EmailFlowScreen(),
+                      ),
                     );
                   }
                 },
@@ -92,8 +97,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         hintText: 'maya@example.com',
                         controller: _emailCtrl,
                         keyboardType: TextInputType.emailAddress,
-                        prefixIcon: const Icon(Icons.person_outline,
-                            color: AppColors.textSecondary),
+                        prefixIcon: const Icon(
+                          Icons.person_outline,
+                          color: AppColors.textSecondary,
+                        ),
                         validator: AuthValidators.validateIdentifier,
                       ),
                       const SizedBox(height: 16),
@@ -125,7 +132,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              PrimaryButton(text: 'Login', onPressed: _submit),
+              PrimaryButton(
+                text: 'Login',
+                onPressed: () {
+                  Navigator.pushReplacementNamed(
+                    context,
+                    AppRoutes.customerHome,
+                  );
+                },
+              ),
             ],
           ),
         ),
