@@ -8,6 +8,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/shared_widgets.dart';
 import '../food/food_details_screen.dart';
+import '../search/search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -1307,6 +1308,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return NavigationBar(
       selectedIndex: _selectedNavigationIndex,
       onDestinationSelected: (index) {
+        if (index == 2) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const SearchScreen(),
+            ),
+          );
+          return;
+        }
         setState(() => _selectedNavigationIndex = index);
         if (index != 0) {
           _showMessage('${items[index].$2} screen will be connected later.');
