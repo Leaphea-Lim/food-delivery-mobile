@@ -7,20 +7,32 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/shared_widgets.dart';
+import '../customer_shell.dart';
 import '../food/food_details_screen.dart';
 import '../search/search_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return const CustomerShell(
+      homeScreen: HomeContentScreen(),
+      searchScreen: SearchScreen(),
+    );
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeContentScreen extends StatefulWidget {
+  const HomeContentScreen({super.key});
+
+  @override
+  State<HomeContentScreen> createState() => _HomeContentScreenState();
+}
+
+class _HomeContentScreenState extends State<HomeContentScreen> {
   String _query = '';
   String _selectedCategory = 'All';
-  int _selectedNavigationIndex = 0;
   String _restaurantFilter = 'Top rated';
   final PageController _featuredPageController = PageController(
     viewportFraction: 0.9,
@@ -32,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _featuredAutoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !TickerMode.of(context)) return;
       if (!_featuredPageController.hasClients) return;
       final nextPage = (_featuredPageIndex + 1) % _featuredDeals.length;
       _featuredPageController.animateToPage(
@@ -383,7 +396,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(),
     );
   }
 
@@ -1225,6 +1237,8 @@ class _HomeScreenState extends State<HomeScreen> {
       url,
       width: width,
       height: height,
+      cacheWidth: _safeCacheDimension(width),
+      cacheHeight: _safeCacheDimension(height),
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
         width: width,
@@ -1234,6 +1248,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const Icon(Icons.restaurant, color: AppColors.primary, size: 30),
       ),
     );
+  }
+
+  int? _safeCacheDimension(double value) {
+    if (!value.isFinite || value <= 0) return null;
+    return ((value * 2).round().clamp(1, 2048)).toInt();
   }
 
   Widget _pill(
@@ -1296,39 +1315,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBottomNavigation() {
-    const items = [
-      (Icons.home_rounded, 'Home'),
-      (Icons.restaurant_menu, 'Food'),
-      (Icons.search, 'Search'),
-      (Icons.receipt_long, 'Order'),
-      (Icons.person_outline, 'Profile'),
-    ];
-
-    return NavigationBar(
-      selectedIndex: _selectedNavigationIndex,
-      onDestinationSelected: (index) {
-        if (index == 2) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const SearchScreen(),
-            ),
-          );
-          return;
-        }
-        setState(() => _selectedNavigationIndex = index);
-        if (index != 0) {
-          _showMessage('${items[index].$2} screen will be connected later.');
-        }
-      },
-      destinations: items
-          .map(
-            (item) =>
-                NavigationDestination(icon: Icon(item.$1), label: item.$2),
-          )
-          .toList(),
-    );
-  }
 }
 
 class _RestaurantData {
