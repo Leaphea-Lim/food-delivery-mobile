@@ -7,21 +7,37 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/shared_widgets.dart';
+import '../../models/food_mock_data.dart';
+import '../../models/restaurant_model.dart';
+import '../customer_shell.dart';
 import '../food/food_details_screen.dart';
+import '../restaurant/restaurant_images.dart';
+import '../restaurant/restaurant_menu_screen.dart';
+import '../restaurant/restaurants_screen.dart';
 import '../search/search_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return const CustomerShell(
+      homeScreen: HomeContentScreen(),
+      searchScreen: SearchScreen(),
+    );
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeContentScreen extends StatefulWidget {
+  const HomeContentScreen({super.key});
+
+  @override
+  State<HomeContentScreen> createState() => _HomeContentScreenState();
+}
+
+class _HomeContentScreenState extends State<HomeContentScreen> {
   String _query = '';
   String _selectedCategory = 'All';
-  int _selectedNavigationIndex = 0;
-  String _restaurantFilter = 'Top rated';
   final PageController _featuredPageController = PageController(
     viewportFraction: 0.9,
   );
@@ -32,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _featuredAutoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !TickerMode.of(context)) return;
       if (!_featuredPageController.hasClients) return;
       final nextPage = (_featuredPageIndex + 1) % _featuredDeals.length;
       _featuredPageController.animateToPage(
@@ -142,63 +159,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  static const _restaurants = [
-    _RestaurantData(
-      name: 'Rose Garden',
-      cuisine: 'Burgers · Fast Food',
-      rating: '4.7',
-      image:
-          'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700',
-    ),
-    _RestaurantData(
-      name: 'Basil & Bowl',
-      cuisine: 'Pizza · Italian',
-      rating: '4.8',
-      image:
-          'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700',
-    ),
-    _RestaurantData(
-      name: 'Brew Society',
-      cuisine: 'Coffee · Drinks',
-      rating: '4.8',
-      image:
-          'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700',
-    ),
-    _RestaurantData(
-      name: 'Green Bowl',
-      cuisine: 'Healthy · Salads',
-      rating: '4.6',
-      image:
-          'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700',
-    ),
-    _RestaurantData(
-      name: 'Lok Lak House',
-      cuisine: 'Asian · Rice',
-      rating: '4.8',
-      image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700',
-    ),
-    _RestaurantData(
-      name: 'Chicken Rice Co.',
-      cuisine: 'Chicken · Rice',
-      rating: '4.7',
-      image:
-          'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700',
-    ),
-    _RestaurantData(
-      name: 'Noodle Hub',
-      cuisine: 'Asian · Noodles',
-      rating: '4.6',
-      image:
-          'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700',
-    ),
-    _RestaurantData(
-      name: 'Burger Lab',
-      cuisine: 'Burgers · Fast Food',
-      rating: '4.7',
-      image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=700',
-    ),
-  ];
-
   static const _foods = [
     _FoodData(
       name: 'Classic Beef Burger',
@@ -277,16 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
   }
 
-  List<_RestaurantData> get _visibleRestaurants {
-    final restaurants = [..._restaurants];
-    if (_restaurantFilter == 'Top rated') {
-      restaurants.sort(
-        (first, second) =>
-            double.parse(second.rating).compareTo(double.parse(first.rating)),
-      );
-    }
-    return restaurants;
-  }
+  List<RestaurantModel> get _visibleRestaurants => FoodMockData.restaurants;
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -383,7 +334,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(),
     );
   }
 
@@ -825,149 +775,138 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildRestaurantSectionHeader() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 24, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  'Restaurants',
-                  style: AppTextStyles.titleLarge.copyWith(fontSize: 21),
-                ),
-              ),
-              const SizedBox(width: 4),
-              DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _restaurantFilter,
-                  isDense: true,
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.primary,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'Top rated',
-                      child: Text('Top rated'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'All restaurants',
-                      child: Text('All '),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _restaurantFilter = value);
-                    }
-                  },
-                ),
-              ),
-            ],
+          Expanded(
+            child: Text(
+              'Restaurants',
+              style: AppTextStyles.titleLarge.copyWith(fontSize: 21),
+            ),
           ),
-          const SizedBox(height: 3),
-          Text(
-            'Popular places near Street 302, BKK 1',
-            style: AppTextStyles.caption,
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const RestaurantsScreen(),
+              ),
+            ),
+            child: const Text(
+              'See all',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildRestaurantTile(_RestaurantData restaurant) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 14,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: _networkImage(
-                  restaurant.image,
-                  height: 110,
-                  width: double.infinity,
-                ),
-              ),
+  Widget _buildRestaurantTile(RestaurantModel restaurant) {
+    final imageUrl = restaurantImageFor(restaurant);
 
-              Positioned(
-                top: 0,
-                right: 6,
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _showMessage('Added to favorites.'),
-                  icon: const Icon(
-                    Icons.favorite_border,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => RestaurantMenuScreen(
+              restaurant: restaurant,
+              imageUrl: imageUrl,
+            ),
+          ),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.border),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0D000000),
+                blurRadius: 14,
+                offset: Offset(0, 5),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            restaurant.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
-          ),
-          const SizedBox(height: 2),
-          Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.restaurant_menu_rounded,
-                size: 14,
-                color: AppColors.textMuted,
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: _networkImage(
+                      imageUrl,
+                      height: 110,
+                      width: double.infinity,
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 6,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _showMessage('Added to favorites.'),
+                      icon: const Icon(
+                        Icons.favorite_border,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 3),
-              Expanded(
-                child: Text(
-                  restaurant.cuisine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption,
-                ),
-              ),
-              const Icon(
-                Icons.star_rounded,
-                size: 16,
-                color: AppColors.statusPending,
-              ),
-              const SizedBox(width: 2),
+              const SizedBox(height: 6),
               Text(
-                restaurant.rating,
-                style: AppTextStyles.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                restaurant.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.restaurant_menu_rounded,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(width: 3),
+                  Expanded(
+                    child: Text(
+                      restaurant.cuisine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: AppColors.statusPending,
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    restaurant.rating.toStringAsFixed(1),
+                    style: AppTextStyles.caption.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1225,6 +1164,8 @@ class _HomeScreenState extends State<HomeScreen> {
       url,
       width: width,
       height: height,
+      cacheWidth: _safeCacheDimension(width),
+      cacheHeight: _safeCacheDimension(height),
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
         width: width,
@@ -1234,6 +1175,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const Icon(Icons.restaurant, color: AppColors.primary, size: 30),
       ),
     );
+  }
+
+  int? _safeCacheDimension(double value) {
+    if (!value.isFinite || value <= 0) return null;
+    return ((value * 2).round().clamp(1, 2048)).toInt();
   }
 
   Widget _pill(
@@ -1296,53 +1242,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBottomNavigation() {
-    const items = [
-      (Icons.home_rounded, 'Home'),
-      (Icons.restaurant_menu, 'Food'),
-      (Icons.search, 'Search'),
-      (Icons.receipt_long, 'Order'),
-      (Icons.person_outline, 'Profile'),
-    ];
-
-    return NavigationBar(
-      selectedIndex: _selectedNavigationIndex,
-      onDestinationSelected: (index) {
-        if (index == 2) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const SearchScreen(),
-            ),
-          );
-          return;
-        }
-        setState(() => _selectedNavigationIndex = index);
-        if (index != 0) {
-          _showMessage('${items[index].$2} screen will be connected later.');
-        }
-      },
-      destinations: items
-          .map(
-            (item) =>
-                NavigationDestination(icon: Icon(item.$1), label: item.$2),
-          )
-          .toList(),
-    );
-  }
-}
-
-class _RestaurantData {
-  final String name;
-  final String cuisine;
-  final String rating;
-  final String image;
-
-  const _RestaurantData({
-    required this.name,
-    required this.cuisine,
-    required this.rating,
-    required this.image,
-  });
 }
 
 class _FeaturedDeal {

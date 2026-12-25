@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_text_styles.dart';
-import '../../../../core/routes/app_routes.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/shared_widgets.dart';
 import '../../models/food_mock_data.dart';
 import '../../models/menu_item_model.dart';
 import '../../models/restaurant_model.dart';
 import '../food/food_details_screen.dart';
+import '../restaurant/restaurant_menu_screen.dart';
 
 /// Customer search screen backed by local sample data until the API is ready.
 class SearchScreen extends StatefulWidget {
@@ -111,13 +111,16 @@ class _SearchScreenState extends State<SearchScreen> {
   String _homeImageForFood(MenuItemModel food) {
     final searchableText = '${food.name} ${food.category}'.toLowerCase();
     if (searchableText.contains('coffee') || searchableText.contains('drink')) {
-      return _homeImagesByRestaurant['rest_04']!;
+      return _homeImagesByRestaurant['rest_04'] ??
+          'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700';
     }
     if (searchableText.contains('noodle')) {
-      return _homeImagesByRestaurant['rest_03']!;
+      return _homeImagesByRestaurant['rest_03'] ??
+          'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700';
     }
     if (searchableText.contains('beef') || searchableText.contains('grill')) {
-      return _homeImagesByRestaurant['rest_02']!;
+      return _homeImagesByRestaurant['rest_02'] ??
+          'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700';
     }
     return _homeImagesByRestaurant[food.restaurantId] ??
         'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700';
@@ -134,22 +137,46 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _buildHeader(),
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              automaticallyImplyLeading: false,
+              toolbarHeight: 80,
+              titleSpacing: 0,
+              backgroundColor: AppColors.background,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              title: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.paddingMedium,
+                  vertical: AppSizes.paddingSmall,
+                ),
+                child: SearchInputField(
+                  controller: _searchController,
+                  hintText: 'Search food or restaurants...',
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(child: _buildHeader()),
             if (hasResults)
-              _buildResults(
-                showRestaurants: showRestaurants,
-                showFoods: showFoods,
+              SliverToBoxAdapter(
+                child: _buildResults(
+                  showRestaurants: showRestaurants,
+                  showFoods: showFoods,
+                ),
               )
             else
-              const SizedBox(
-                height: 360,
-                child: EmptyStateView(
-                  icon: Icons.search_off_rounded,
-                  title: 'No results found',
-                  description: 'Try a different food, restaurant, or category.',
+              const SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 360,
+                  child: EmptyStateView(
+                    icon: Icons.search_off_rounded,
+                    title: 'No results found',
+                    description:
+                        'Try a different food, restaurant, or category.',
+                  ),
                 ),
               ),
           ],
@@ -162,34 +189,13 @@ class _SearchScreenState extends State<SearchScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.paddingMedium,
-        AppSizes.paddingSmall,
+        AppSizes.paddingMedium,
         AppSizes.paddingMedium,
         AppSizes.paddingMedium,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_rounded),
-                color: AppColors.textPrimary,
-                tooltip: 'Back',
-              ),
-              const SizedBox(width: AppSizes.paddingSmall),
-              Text('Search', style: AppTextStyles.titleLarge),
-            ],
-          ),
-          const SizedBox(height: AppSizes.paddingSmall),
-          Text('Find your next favorite meal', style: AppTextStyles.subtitle),
-          const SizedBox(height: AppSizes.paddingMedium),
-          SearchInputField(
-            controller: _searchController,
-            hintText: 'Search food or restaurants...',
-            onChanged: (value) => setState(() => _query = value),
-          ),
-          const SizedBox(height: AppSizes.paddingMedium),
           _buildCuisineSection(),
           const SizedBox(height: AppSizes.paddingMedium),
           Row(
@@ -313,6 +319,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                   )
                                 : Image.network(
                                     imageUrl,
+                                    cacheWidth: 128,
+                                    cacheHeight: 128,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => const Icon(
                                       Icons.restaurant_menu_rounded,
@@ -425,6 +433,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 width: double.infinity,
                 child: Image.network(
                   imageUrl,
+                  cacheWidth: 320,
+                  cacheHeight: 224,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: AppColors.primaryLight,
@@ -531,9 +541,11 @@ class _SearchScreenState extends State<SearchScreen> {
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          onTap: () =>
-              Navigator.of(context)
-                  .pushNamed(AppRoutes.customerRestaurantDetail),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => RestaurantMenuScreen(restaurant: restaurant),
+            ),
+          ),
           child: Container(
             padding: const EdgeInsets.all(AppSizes.paddingSmall),
             decoration: BoxDecoration(
@@ -552,6 +564,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Image.network(
                     _homeImagesByRestaurant[restaurant.id] ?? 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=700',
+                    cacheWidth: 160,
+                    cacheHeight: 160,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Icon(
                       Icons.restaurant_rounded,

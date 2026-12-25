@@ -11,8 +11,7 @@ import '../widgets/auth_tab_switch.dart';
 import 'email_flow_screen.dart';
 import '../utils/auth_validators.dart';
 import 'forgot_password_screen.dart';
-import 'home_placeholder_screen.dart';
-import '../../../core/routes/app_routes.dart';
+import '../../customer/screens/home/home_screen.dart';
 
 /// Tab "User" — Login ដោយ Email + Password
 class LoginScreen extends StatefulWidget {
@@ -35,12 +34,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _submit() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomePlaceholderScreen()),
-        (route) => false,
-      );
-    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (route) => false,
+    );
   }
 
   @override
