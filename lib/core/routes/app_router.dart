@@ -16,6 +16,7 @@ import '../../features/customer/screens/account/loyalty_rewards_screen.dart';
 import '../../features/customer/screens/account/payment_methods_screen.dart';
 import '../../features/customer/screens/account/referral_screen.dart';
 import '../../features/customer/screens/account/saved_addresses_screen.dart';
+import '../../features/customer/screens/home/home_screen.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
 import '../constants/app_text_styles.dart';
@@ -84,14 +85,7 @@ class AppRouter {
       // Screens in Development (Placeholder Scaffolds)
       // -----------------------------------------------------------------------
       case AppRoutes.customerHome:
-        return _buildRoute(
-          const _DevPlaceholderScreen(
-            title: 'Customer Home',
-            routeName: AppRoutes.customerHome,
-            assignedTo: 'Ly Mengleang',
-          ),
-          settings,
-        );
+        return _buildRoute(const HomeScreen(), settings);
 
       case AppRoutes.customerRestaurantDetail:
         return _buildRoute(
