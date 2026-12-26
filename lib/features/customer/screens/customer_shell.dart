@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import 'account/account_profile_screen.dart';
+import 'order/orders_screen.dart';
 
 /// Persistent customer tab shell. Each tab is created once and kept alive.
 class CustomerShell extends StatefulWidget {
@@ -75,7 +76,7 @@ class _CustomerShellState extends State<CustomerShell> {
       case 1:
         return const _CustomerTabPlaceholder(title: 'Food');
       case 3:
-        return const _CustomerTabPlaceholder(title: 'Orders');
+        return const OrdersScreen();
       case 4:
         return const AccountProfileScreen();
       default:
