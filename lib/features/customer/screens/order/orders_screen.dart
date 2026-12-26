@@ -8,6 +8,7 @@ import '../../../../shared/shared_widgets.dart';
 import '../../models/food_mock_data.dart';
 import '../../models/order_model.dart';
 import '../restaurant/restaurant_images.dart';
+import 'order_details_screen.dart';
 
 enum _OrderFilter { all, active, completed, cancelled }
 
@@ -333,92 +334,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   void _showOrderDetails(OrderModel order) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.cardBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.paddingMedium),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  _RestaurantThumbnail(
-                    imageUrl: _restaurantImage(order),
-                    size: 48,
-                  ),
-                  const SizedBox(width: AppSizes.paddingSmall),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          Formatters.formatOrderId(order.id),
-                          style: AppTextStyles.titleLarge,
-                        ),
-                        const SizedBox(height: AppSizes.paddingTiny),
-                        Text(
-                          order.restaurantName,
-                          style: AppTextStyles.caption,
-                        ),
-                      ],
-                    ),
-                  ),
-                  StatusBadge(status: order.status),
-                ],
-              ),
-              const SizedBox(height: AppSizes.paddingMedium),
-              Text(
-                'Order summary',
-                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: AppSizes.paddingSmall),
-              for (final item in order.items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSizes.paddingSmall),
-                  child: Row(
-                    children: [
-                      Text('${item.quantity}x', style: AppTextStyles.body),
-                      const SizedBox(width: AppSizes.paddingSmall),
-                      Expanded(
-                        child: Text(item.name, style: AppTextStyles.body),
-                      ),
-                      Text(
-                        Formatters.formatCurrency(item.totalPrice),
-                        style: AppTextStyles.body,
-                      ),
-                    ],
-                  ),
-                ),
-              const Divider(),
-              _DetailRow(
-                label: 'Delivery address',
-                value: order.deliveryAddress,
-              ),
-              _DetailRow(
-                label: 'Total',
-                value: Formatters.formatCurrency(order.total),
-                emphasize: true,
-              ),
-              if (order.driverName != null)
-                _DetailRow(label: 'Driver', value: order.driverName!),
-              const SizedBox(height: AppSizes.paddingSmall),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Close'),
-                ),
-              ),
-            ],
-          ),
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OrderDetailsScreen(order: order),
       ),
     );
   }
@@ -429,7 +347,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 }
-
 class _FilterChip extends StatelessWidget {
   final String label;
   final int count;
@@ -480,7 +397,6 @@ class _FilterChip extends StatelessWidget {
     );
   }
 }
-
 class _ActiveOrderCard extends StatelessWidget {
   final OrderModel order;
   final String dateText;
@@ -823,41 +739,6 @@ class _HistoryOrderCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool emphasize;
-
-  const _DetailRow({
-    required this.label,
-    required this.value,
-    this.emphasize = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSizes.paddingTiny),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label, style: AppTextStyles.caption)),
-          const SizedBox(width: AppSizes.paddingMedium),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: emphasize
-                  ? AppTextStyles.titleMedium.copyWith(color: AppColors.primary)
-                  : AppTextStyles.body,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
